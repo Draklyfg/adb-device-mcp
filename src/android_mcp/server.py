@@ -7,12 +7,35 @@ MCP over stdio. Set ADB_PATH to point at a specific adb binary.
 from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP, Image
+from mcp.types import ToolAnnotations
 
 from .adb import MAX_KEYCODE, AdbClient, AdbError, shorten_for_message
 from .readonly import validate_readonly_command
 from .uitree import parse_ui_tree
 
 mcp = FastMCP("android-mcp")
+
+# Tool annotation hints, per the MCP ToolAnnotations schema. Every tool
+# here talks to one attached device over ADB — a closed domain, not an
+# open world of external entities — so openWorldHint is False
+# throughout. destructiveHint/idempotentHint are only meaningful for
+# non-read-only tools, but they are set explicitly on every tool so
+# clients and catalogs never have to fall back to the risky defaults.
+_READ_ONLY = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+)
+# UI input: changes device state, but only additively (no deletion or
+# overwrite), and repeating the same call acts again — a second tap
+# taps again — so it is not idempotent.
+_UI_INPUT = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    idempotentHint=False,
+    openWorldHint=False,
+)
 
 _client: AdbClient | None = None
 
@@ -50,7 +73,7 @@ KEYCODES = {
 }
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def list_devices() -> dict:
     """List Android devices visible to adb, with connection state and model.
 
@@ -64,7 +87,7 @@ def list_devices() -> dict:
         return {"devices": [], "error": str(exc)}
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def get_device_info(serial: str | None = None) -> dict:
     """Get model, manufacturer, Android version, build and battery level.
 
@@ -76,7 +99,7 @@ def get_device_info(serial: str | None = None) -> dict:
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def screenshot(serial: str | None = None) -> Image:
     """Capture the device screen and return it as a PNG image."""
     try:
@@ -86,7 +109,7 @@ def screenshot(serial: str | None = None) -> Image:
     return Image(data=data, format="png")
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def dump_ui_tree(serial: str | None = None) -> str:
     """Dump the current UI hierarchy as a compact text tree.
 
@@ -100,7 +123,7 @@ def dump_ui_tree(serial: str | None = None) -> str:
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=_UI_INPUT)
 def tap(x: int, y: int, serial: str | None = None) -> str:
     """Tap at pixel coordinates (x, y)."""
     try:
@@ -110,7 +133,7 @@ def tap(x: int, y: int, serial: str | None = None) -> str:
     return f"tapped ({x}, {y})"
 
 
-@mcp.tool()
+@mcp.tool(annotations=_UI_INPUT)
 def swipe(
     x1: int,
     y1: int,
@@ -131,7 +154,7 @@ def swipe(
     return f"swiped ({x1}, {y1}) -> ({x2}, {y2}) in {effective_duration}ms"
 
 
-@mcp.tool()
+@mcp.tool(annotations=_UI_INPUT)
 def press_key(key: str, serial: str | None = None) -> str:
     """Press a key: a name (HOME, BACK, ENTER, POWER, DPAD_UP, ...) or a
     numeric Android keycode."""
@@ -161,7 +184,7 @@ def press_key(key: str, serial: str | None = None) -> str:
     return f"pressed {name} ({code})"
 
 
-@mcp.tool()
+@mcp.tool(annotations=_UI_INPUT)
 def input_text(text: str, serial: str | None = None) -> str:
     """Type text into the focused field, exactly as given (including
     percent signs). Empty text is a no-op. Control characters such as
@@ -174,7 +197,12 @@ def input_text(text: str, serial: str | None = None) -> str:
     return f"typed {len(text)} characters"
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+))
 def launch_app(package: str, serial: str | None = None) -> str:
     """Launch an installed app by package name, e.g. com.android.settings."""
     try:
@@ -184,7 +212,7 @@ def launch_app(package: str, serial: str | None = None) -> str:
     return f"launched {package}"
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def list_packages(third_party_only: bool = False, serial: str | None = None) -> list[str]:
     """List installed package names, optionally only third-party apps."""
     try:
@@ -193,7 +221,12 @@ def list_packages(third_party_only: bool = False, serial: str | None = None) -> 
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=True,
+    idempotentHint=True,
+    openWorldHint=False,
+))
 def install_apk(path: str, serial: str | None = None) -> str:
     """Install (or reinstall with -r) a local APK file on the device."""
     try:
@@ -202,7 +235,12 @@ def install_apk(path: str, serial: str | None = None) -> str:
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=True,
+    idempotentHint=True,
+    openWorldHint=False,
+))
 def uninstall_package(package: str, serial: str | None = None) -> str:
     """Uninstall an app by package name."""
     try:
@@ -211,7 +249,7 @@ def uninstall_package(package: str, serial: str | None = None) -> str:
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def logcat(lines: int = 200, filter_text: str | None = None, serial: str | None = None) -> str:
     """Return the last N logcat lines (1-1000), optionally only lines
     containing filter_text."""
@@ -221,7 +259,7 @@ def logcat(lines: int = 200, filter_text: str | None = None, serial: str | None 
         raise _fail(exc) from None
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY)
 def shell_readonly(command: str, serial: str | None = None) -> str:
     """Run one read-only device command from a small allowlist:
     `getprop [name]`, `dumpsys battery`, `df [path]`,
