@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-26
+
+### Added
+
+- Every tool now carries explicit MCP `ToolAnnotations` hints
+  (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
+  `openWorldHint`), set from each tool's real semantics instead of
+  leaving clients and catalogs to assume the risky schema defaults
+  (non-read-only, potentially destructive, non-idempotent,
+  open-world). The seven inspection tools are read-only; UI input
+  (`tap`, `swipe`, `press_key`, `input_text`) is additive and
+  non-idempotent; `launch_app` is additive and idempotent;
+  `install_apk` and `uninstall_package` are destructive and
+  idempotent. All tools act on one attached device over ADB, a
+  closed domain, so `openWorldHint` is `false` throughout. The
+  end-to-end test now asserts the exact hint values over the wire.
+
 ## [0.1.2] - 2026-12-14
 
 ### Fixed
