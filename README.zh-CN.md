@@ -1,6 +1,6 @@
-# android-mcp
+# adb-device-mcp
 
-[![CI](https://github.com/Draklyfg/android-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Draklyfg/android-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/Draklyfg/adb-device-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Draklyfg/adb-device-mcp/actions/workflows/ci.yml)
 
 [English](README.md) | **简体中文**
 
@@ -30,8 +30,8 @@ python -m venv .venv
 ## 运行
 
 ```bash
-android-mcp            # 控制台脚本
-python -m android_mcp  # 等价写法
+adb-device-mcp            # 控制台脚本
+python -m adb_device_mcp  # 等价写法
 ```
 
 服务器通过 stdio 讲 MCP 协议。客户端配置示例（适用于以子进程方式启动服务器的 MCP 客户端）：
@@ -40,7 +40,7 @@ python -m android_mcp  # 等价写法
 {
   "mcpServers": {
     "android": {
-      "command": "android-mcp",
+      "command": "adb-device-mcp",
       "env": { "ADB_PATH": "/path/to/platform-tools/adb" }
     }
   }

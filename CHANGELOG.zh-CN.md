@@ -6,6 +6,16 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.4] - 2026-12-26
+
+### 变更
+
+- 项目由 `android-mcp` 改名为 `adb-device-mcp`，避免与已有的同名
+  项目冲突。仓库名、包名、Python 模块（`adb_device_mcp`）、控制台
+  脚本与 MCP 服务器名均已换用新名。工具名与行为不变；请把 MCP
+  客户端配置改为运行 `adb-device-mcp`（或
+  `python -m adb_device_mcp`）。
+
 ## [0.1.3] - 2026-12-26
 
 ### 新增

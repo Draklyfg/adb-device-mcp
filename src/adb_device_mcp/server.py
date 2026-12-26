@@ -1,6 +1,6 @@
 """MCP server exposing Android device control over ADB.
 
-Run with ``android-mcp`` or ``python -m android_mcp``. The server speaks
+Run with ``adb-device-mcp`` or ``python -m adb_device_mcp``. The server speaks
 MCP over stdio. Set ADB_PATH to point at a specific adb binary.
 """
 
@@ -13,7 +13,7 @@ from .adb import MAX_KEYCODE, AdbClient, AdbError, shorten_for_message
 from .readonly import validate_readonly_command
 from .uitree import parse_ui_tree
 
-mcp = FastMCP("android-mcp")
+mcp = FastMCP("adb-device-mcp")
 
 # Tool annotation hints, per the MCP ToolAnnotations schema. Every tool
 # here talks to one attached device over ADB — a closed domain, not an

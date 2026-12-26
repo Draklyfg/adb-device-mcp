@@ -1,6 +1,6 @@
 import pytest
 
-from android_mcp.uitree import parse_bounds, parse_ui_tree
+from adb_device_mcp.uitree import parse_bounds, parse_ui_tree
 
 XML = """<?xml version='1.0' encoding='UTF-8'?>
 <hierarchy rotation="0">

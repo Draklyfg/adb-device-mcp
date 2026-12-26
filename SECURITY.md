@@ -31,7 +31,7 @@ owner noticing.
   cannot exhaust the host.
 
 What this does not protect against: a client you have configured and
-trusted choosing to call the state-changing tools. android-mcp is a
+trusted choosing to call the state-changing tools. adb-device-mcp is a
 local server — only connect clients you trust to operate your device,
 the same way you would only hand your unlocked phone to someone you
 trust.

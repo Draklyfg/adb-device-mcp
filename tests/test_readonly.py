@@ -1,6 +1,6 @@
 import pytest
 
-from android_mcp.readonly import validate_readonly_command
+from adb_device_mcp.readonly import validate_readonly_command
 
 ACCEPT = [
     ("getprop", ["getprop"]),

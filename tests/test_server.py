@@ -1,4 +1,4 @@
-"""Unit tests for the tool functions in android_mcp.server.
+"""Unit tests for the tool functions in adb_device_mcp.server.
 
 The client is replaced with a recording stub; the end-to-end behaviour
 over stdio is covered by test_server_e2e.py.
@@ -6,7 +6,7 @@ over stdio is covered by test_server_e2e.py.
 
 import pytest
 
-from android_mcp import server
+from adb_device_mcp import server
 
 
 class StubClient:

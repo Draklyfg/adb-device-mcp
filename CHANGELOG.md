@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-26
+
+### Changed
+
+- Renamed the project from `android-mcp` to `adb-device-mcp` to avoid
+  colliding with existing projects of the same name. The repository,
+  package name, Python module (`adb_device_mcp`), console script, and
+  MCP server name all use the new name. Tool names and behavior are
+  unchanged; update your MCP client configuration to run
+  `adb-device-mcp` (or `python -m adb_device_mcp`).
+
 ## [0.1.3] - 2026-12-26
 
 ### Added

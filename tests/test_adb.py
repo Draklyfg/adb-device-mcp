@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from android_mcp.adb import (
+from adb_device_mcp.adb import (
     MAX_OUTPUT_BYTES,
     AdbClient,
     AdbError,
@@ -329,7 +329,7 @@ def test_screenshot_missing_iend_rejected(monkeypatch, fake_adb):
 
 def test_screenshot_oversized_capture_rejected(monkeypatch, fake_adb):
     monkeypatch.setenv("FAKE_ADB_MODE", "bigpng")
-    monkeypatch.setattr("android_mcp.adb.MAX_SCREENSHOT_BYTES", 1024)
+    monkeypatch.setattr("adb_device_mcp.adb.MAX_SCREENSHOT_BYTES", 1024)
     client = AdbClient(adb_path=fake_adb)
     with pytest.raises(AdbError, match="more than 1024 bytes"):
         client.screenshot_png()
@@ -444,7 +444,7 @@ def test_run_does_not_inherit_stdin_and_starts_new_session(monkeypatch):
         captured.update(kwargs)
         return FakeProc()
 
-    monkeypatch.setattr("android_mcp.adb.subprocess.Popen", fake_popen)
+    monkeypatch.setattr("adb_device_mcp.adb.subprocess.Popen", fake_popen)
     client = AdbClient(adb_path="adb")
     proc = client._run(["devices"])
     assert proc.stdout == b"out"
@@ -522,7 +522,7 @@ def test_grandchild_holding_pipes_is_error_not_partial(monkeypatch, fake_adb, tm
     monkeypatch.setenv("FAKE_ADB_MODE", "grandchild")
     pid_file = tmp_path / "child.pid"
     monkeypatch.setenv("FAKE_ADB_CHILD_PID", str(pid_file))
-    monkeypatch.setattr("android_mcp.adb._READER_GRACE_SECONDS", 0.5)
+    monkeypatch.setattr("adb_device_mcp.adb._READER_GRACE_SECONDS", 0.5)
     client = AdbClient(adb_path=fake_adb)
     started = time.monotonic()
     with pytest.raises(AdbError, match="pipes stayed open"):
@@ -591,7 +591,7 @@ def test_popen_oserror_becomes_adb_error(monkeypatch, exc):
     def raising_popen(cmd, **kwargs):
         raise exc
 
-    monkeypatch.setattr("android_mcp.adb.subprocess.Popen", raising_popen)
+    monkeypatch.setattr("adb_device_mcp.adb.subprocess.Popen", raising_popen)
     client = AdbClient(adb_path="/some/adb")
     with pytest.raises(AdbError, match="could not start adb"):
         client.devices()

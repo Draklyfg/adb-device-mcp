@@ -41,7 +41,7 @@ async def _run(fake_adb: str):
         "ADB_PATH": fake_adb,
     }
     params = StdioServerParameters(
-        command=sys.executable, args=["-m", "android_mcp"], env=env
+        command=sys.executable, args=["-m", "adb_device_mcp"], env=env
     )
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:

@@ -1,6 +1,6 @@
-# android-mcp
+# adb-device-mcp
 
-[![CI](https://github.com/Draklyfg/android-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Draklyfg/android-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/Draklyfg/adb-device-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Draklyfg/adb-device-mcp/actions/workflows/ci.yml)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -37,8 +37,8 @@ python -m venv .venv
 ## Run
 
 ```bash
-android-mcp            # console script
-python -m android_mcp  # equivalent
+adb-device-mcp            # console script
+python -m adb_device_mcp  # equivalent
 ```
 
 The server speaks MCP over stdio. Example client configuration (for an MCP
@@ -48,7 +48,7 @@ client that launches servers as subprocesses):
 {
   "mcpServers": {
     "android": {
-      "command": "android-mcp",
+      "command": "adb-device-mcp",
       "env": { "ADB_PATH": "/path/to/platform-tools/adb" }
     }
   }

@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from android_mcp.adb import AdbClient  # noqa: E402
+from adb_device_mcp.adb import AdbClient  # noqa: E402
 
 FAKE_SRC = os.path.join(os.path.dirname(__file__), "fake_adb.py")
 
