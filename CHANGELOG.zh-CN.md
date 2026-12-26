@@ -6,6 +6,21 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.3] - 2026-12-26
+
+### 新增
+
+- 每个工具现在都带显式的 MCP `ToolAnnotations` hints
+  （`readOnlyHint`、`destructiveHint`、`idempotentHint`、
+  `openWorldHint`），按工具的真实语义定值，不再让客户端和目录
+  按 schema 的高风险默认值假设（非只读、可能破坏、非幂等、
+  开放世界）。七个查看类工具为只读；界面输入（`tap`、`swipe`、
+  `press_key`、`input_text`）为增量且非幂等；`launch_app` 为
+  增量且幂等；`install_apk` 与 `uninstall_package` 为破坏性且
+  幂等。所有工具都只操作一台经 ADB 连接的设备，属于封闭域，
+  故 `openWorldHint` 全部为 `false`。端到端测试现在会在协议
+  层断言每个工具的 hints 精确值。
+
 ## [0.1.2] - 2026-12-14
 
 ### 修复
