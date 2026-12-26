@@ -51,6 +51,40 @@ async def _run(fake_adb: str):
             names = {t.name for t in tools.tools}
             assert EXPECTED_TOOLS <= names
 
+            # Every tool carries explicit annotation hints with real
+            # booleans, so clients/catalogs never fall back to the
+            # risky schema defaults (non-read-only, destructive,
+            # non-idempotent, open-world).
+            expected_hints = {
+                # name: (readOnly, destructive, idempotent, openWorld)
+                "list_devices": (True, False, True, False),
+                "get_device_info": (True, False, True, False),
+                "screenshot": (True, False, True, False),
+                "dump_ui_tree": (True, False, True, False),
+                "tap": (False, False, False, False),
+                "swipe": (False, False, False, False),
+                "press_key": (False, False, False, False),
+                "input_text": (False, False, False, False),
+                "launch_app": (False, False, True, False),
+                "list_packages": (True, False, True, False),
+                "install_apk": (False, True, True, False),
+                "uninstall_package": (False, True, True, False),
+                "logcat": (True, False, True, False),
+                "shell_readonly": (True, False, True, False),
+            }
+            by_name = {t.name: t for t in tools.tools}
+            for name, expected in expected_hints.items():
+                ann = by_name[name].annotations
+                assert ann is not None, f"{name} missing annotations"
+                actual = (
+                    ann.readOnlyHint,
+                    ann.destructiveHint,
+                    ann.idempotentHint,
+                    ann.openWorldHint,
+                )
+                assert all(isinstance(v, bool) for v in actual), name
+                assert actual == expected, name
+
             result = await session.call_tool("list_devices", {})
             assert not result.isError
             payload = json.loads(_text(result))
