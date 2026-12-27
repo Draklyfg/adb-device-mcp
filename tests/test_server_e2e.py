@@ -48,8 +48,13 @@ async def _run(fake_adb: str):
             await session.initialize()
 
             tools = await session.list_tools()
-            names = {t.name for t in tools.tools}
-            assert EXPECTED_TOOLS <= names
+            names = [t.name for t in tools.tools]
+            # Exact match, not a subset: a newly added tool must be
+            # listed here (and given expected hints below) or this
+            # fails — otherwise it could ship without annotations.
+            assert len(names) == len(set(names)), "duplicate tool names"
+            assert len(names) == len(EXPECTED_TOOLS)
+            assert set(names) == EXPECTED_TOOLS
 
             # Every tool carries explicit annotation hints with real
             # booleans, so clients/catalogs never fall back to the
@@ -61,18 +66,20 @@ async def _run(fake_adb: str):
                 "get_device_info": (True, False, True, False),
                 "screenshot": (True, False, True, False),
                 "dump_ui_tree": (True, False, True, False),
-                "tap": (False, False, False, False),
-                "swipe": (False, False, False, False),
-                "press_key": (False, False, False, False),
-                "input_text": (False, False, False, False),
-                "launch_app": (False, False, True, False),
+                "tap": (False, True, False, True),
+                "swipe": (False, True, False, True),
+                "press_key": (False, True, False, True),
+                "input_text": (False, False, False, True),
+                "launch_app": (False, False, True, True),
                 "list_packages": (True, False, True, False),
                 "install_apk": (False, True, True, False),
                 "uninstall_package": (False, True, True, False),
                 "logcat": (True, False, True, False),
                 "shell_readonly": (True, False, True, False),
             }
+            assert set(expected_hints) == EXPECTED_TOOLS
             by_name = {t.name: t for t in tools.tools}
+            assert len(by_name) == len(tools.tools), "duplicate tool names"
             for name, expected in expected_hints.items():
                 ann = by_name[name].annotations
                 assert ann is not None, f"{name} missing annotations"

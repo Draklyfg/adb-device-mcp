@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-27
+
+### Changed
+
+- Corrected tool annotation semantics after review. `tap`, `swipe`
+  and `press_key` are now `destructiveHint: true` — their effect
+  depends on what is on screen (a tap can land on Delete, Send or
+  Pay; a swipe can be swipe-to-delete; `press_key` includes DEL,
+  ENTER and POWER), so auto-approving a tap auto-approves whatever
+  it lands on. `input_text` stays additive. The UI tools and
+  `launch_app` are now `openWorldHint: true`, since they can reach
+  any app, account and network service on the device; inspection
+  and package management stay closed-world.
+- Raised the `mcp` dependency floor to `>=1.21.1,<2`. Tool
+  annotations entered the Python SDK in 1.7.0, but releases up to
+  1.21.0 no longer import against current pydantic, so 1.21.1 is
+  the lowest version verified to install and run today.
+- The end-to-end test now asserts the exact tool set (count,
+  equality, no duplicates, hint table covering every tool), so a
+  new tool cannot ship without annotations unnoticed.
+- Packaging now includes only the `adb_device_mcp*` packages.
+
 ## [0.1.4] - 2026-12-26
 
 ### Changed

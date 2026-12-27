@@ -6,6 +6,24 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循
 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.5] - 2026-12-27
+
+### 变更
+
+- 审核后修正工具 annotations 语义。`tap`、`swipe`、`press_key`
+  改为 `destructiveHint: true`——它们的效果取决于当前屏幕（tap
+  可能点中删除、发送、付款；swipe 可能是滑动删除；`press_key`
+  含 DEL、ENTER、POWER），自动批准一次 tap 等于自动批准它点中
+  的任何东西。`input_text` 保持增量。界面工具与 `launch_app`
+  改为 `openWorldHint: true`，因为它们能触达设备上的任意应用、
+  账号和网络服务；查看类与包管理类保持封闭世界。
+- `mcp` 依赖下限抬到 `>=1.21.1,<2`。工具 annotations 在 Python
+  SDK 1.7.0 引入，但 1.21.0 及更早版本已无法在当前 pydantic 下
+  import，1.21.1 是实测能装能跑的最低版本。
+- 端到端测试改为断言工具集合精确一致（总数、全等、无重名、
+  hints 表覆盖每个工具），新工具没带 annotations 无法悄悄上线。
+- 打包只包含 `adb_device_mcp*` 包。
+
 ## [0.1.4] - 2026-12-26
 
 ### 变更

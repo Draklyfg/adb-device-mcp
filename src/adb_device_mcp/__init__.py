@@ -1,3 +1,3 @@
 """adb-device-mcp: operate Android devices over ADB from an MCP client."""
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"

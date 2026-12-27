@@ -15,26 +15,48 @@ from .uitree import parse_ui_tree
 
 mcp = FastMCP("adb-device-mcp")
 
-# Tool annotation hints, per the MCP ToolAnnotations schema. Every tool
-# here talks to one attached device over ADB — a closed domain, not an
-# open world of external entities — so openWorldHint is False
-# throughout. destructiveHint/idempotentHint are only meaningful for
-# non-read-only tools, but they are set explicitly on every tool so
-# clients and catalogs never have to fall back to the risky defaults.
+# Tool annotation hints, per the MCP ToolAnnotations schema.
+# destructiveHint/idempotentHint are only meaningful for non-read-only
+# tools, but they are set explicitly on every tool so clients and
+# catalogs never have to fall back to the risky defaults.
+#
+# openWorldHint splits by reach: inspection and package management act
+# only on the one attached device — a closed domain — so they are
+# False. UI input and app launching can reach whatever app, account
+# and network service is on the other side of the screen, the same
+# open effect domain as browser automation, so they are True.
+#
+# These constants are shared instances of a mutable model. Never
+# mutate one to customize a single tool (e.g. adding a title): inline
+# a fresh ToolAnnotations or use model_copy(update=...) instead, or
+# the change leaks to every tool sharing the constant.
 _READ_ONLY = ToolAnnotations(
     readOnlyHint=True,
     destructiveHint=False,
     idempotentHint=True,
     openWorldHint=False,
 )
-# UI input: changes device state, but only additively (no deletion or
-# overwrite), and repeating the same call acts again — a second tap
-# taps again — so it is not idempotent.
-_UI_INPUT = ToolAnnotations(
+# Tap/swipe/key: the effect depends on what is on screen. A tap can
+# land on Delete, Send or Pay; a swipe can be swipe-to-delete;
+# press_key includes DEL, ENTER and POWER. Per the schema that is
+# "may perform destructive updates", so destructiveHint is True —
+# auto-approving a tap auto-approves whatever it lands on. Repeating
+# the same call acts again — a second tap taps again — so these are
+# not idempotent.
+_UI_ACTION = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=True,
+    idempotentHint=False,
+    openWorldHint=True,
+)
+# Typed text only adds characters to the focused field (control
+# characters are rejected), so it stays additive; repeating it types
+# the text twice, so it is not idempotent.
+_TEXT_INPUT = ToolAnnotations(
     readOnlyHint=False,
     destructiveHint=False,
     idempotentHint=False,
-    openWorldHint=False,
+    openWorldHint=True,
 )
 
 _client: AdbClient | None = None
@@ -109,6 +131,10 @@ def screenshot(serial: str | None = None) -> Image:
     return Image(data=data, format="png")
 
 
+# dump_ui_tree is read-only in effect, with one scratch detail: the
+# dump goes through a uniquely named temporary file on the device
+# (/sdcard/window_dump_*.xml) that is removed in a finally block, so
+# no state survives the call.
 @mcp.tool(annotations=_READ_ONLY)
 def dump_ui_tree(serial: str | None = None) -> str:
     """Dump the current UI hierarchy as a compact text tree.
@@ -123,7 +149,7 @@ def dump_ui_tree(serial: str | None = None) -> str:
         raise _fail(exc) from None
 
 
-@mcp.tool(annotations=_UI_INPUT)
+@mcp.tool(annotations=_UI_ACTION)
 def tap(x: int, y: int, serial: str | None = None) -> str:
     """Tap at pixel coordinates (x, y)."""
     try:
@@ -133,7 +159,7 @@ def tap(x: int, y: int, serial: str | None = None) -> str:
     return f"tapped ({x}, {y})"
 
 
-@mcp.tool(annotations=_UI_INPUT)
+@mcp.tool(annotations=_UI_ACTION)
 def swipe(
     x1: int,
     y1: int,
@@ -154,7 +180,7 @@ def swipe(
     return f"swiped ({x1}, {y1}) -> ({x2}, {y2}) in {effective_duration}ms"
 
 
-@mcp.tool(annotations=_UI_INPUT)
+@mcp.tool(annotations=_UI_ACTION)
 def press_key(key: str, serial: str | None = None) -> str:
     """Press a key: a name (HOME, BACK, ENTER, POWER, DPAD_UP, ...) or a
     numeric Android keycode."""
@@ -184,7 +210,7 @@ def press_key(key: str, serial: str | None = None) -> str:
     return f"pressed {name} ({code})"
 
 
-@mcp.tool(annotations=_UI_INPUT)
+@mcp.tool(annotations=_TEXT_INPUT)
 def input_text(text: str, serial: str | None = None) -> str:
     """Type text into the focused field, exactly as given (including
     percent signs). Empty text is a no-op. Control characters such as
@@ -197,11 +223,15 @@ def input_text(text: str, serial: str | None = None) -> str:
     return f"typed {len(text)} characters"
 
 
+# launch_app idempotentHint is an approximation: relaunching an app
+# that is already in the foreground normally changes nothing, but if
+# the user navigated inside the app between calls, the second launch
+# may bring its entry screen back to the front.
 @mcp.tool(annotations=ToolAnnotations(
     readOnlyHint=False,
     destructiveHint=False,
     idempotentHint=True,
-    openWorldHint=False,
+    openWorldHint=True,
 ))
 def launch_app(package: str, serial: str | None = None) -> str:
     """Launch an installed app by package name, e.g. com.android.settings."""

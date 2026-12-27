@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "adb-device-mcp"
-version = "0.1.4"
+version = "0.1.5"
 description = "MCP server that lets an AI client operate Android devices over ADB"
 readme = "README.md"
 license = "MIT"
@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "mcp>=1.2,<2",
+    "mcp>=1.21.1,<2",
 ]
 
 [project.urls]
@@ -38,6 +38,7 @@ adb-device-mcp = "adb_device_mcp.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["adb_device_mcp*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

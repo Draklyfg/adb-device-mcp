@@ -80,6 +80,12 @@ so commands are never ambiguous.
 
 ## Safety notes
 
+- `tap`, `swipe` and `press_key` are annotated destructive and
+  open-world: their effect depends on what is on screen, so
+  auto-approving a tap auto-approves whatever it lands on — a Delete,
+  Send or Pay button included. `input_text`, `launch_app` and the
+  other UI tools are likewise open-world, since they can reach any
+  app, account and network service on the device.
 - `shell_readonly` is the only free-form command surface, and it is
   deliberately tiny: tokens are character-checked (no shell metacharacters)
   and arguments are constrained per command.
